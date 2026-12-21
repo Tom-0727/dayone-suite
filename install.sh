@@ -3,7 +3,7 @@ set -eu
 
 BASE_URL="${DAYONE_SKILL_BASE_URL:-https://raw.githubusercontent.com/Tom-0727/dayone-suite/main}"
 TARGET_DIR="${DAYONE_SKILL_DIR:-$HOME/.agents/skills/dayone-suite}"
-DAYONE_ORIGIN="${DAYONE_URL:-https://dayone.atectix.com}"
+DAYONE_ORIGIN="${DAYONE_URL:-https://app.dayone.atectix.com}"
 
 mkdir -p "$TARGET_DIR/scripts" "$TARGET_DIR/references"
 

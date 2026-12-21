@@ -8,7 +8,7 @@ import { spawn } from 'node:child_process';
 import process from 'node:process';
 import { URL, URLSearchParams } from 'node:url';
 
-const DEFAULT_URL = 'https://dayone.atectix.com';
+const DEFAULT_URL = 'https://app.dayone.atectix.com';
 
 const help = `node dayone.mjs COMMAND [ARGS] [--key KEY]
 

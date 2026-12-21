@@ -10,7 +10,7 @@ description: Dayone 聚合能力入口：通过零依赖 Node.js 24 CLI 操作 D
 ## 首次接入与认证（必须遵守）
 
 - **CLI 入口**：`node ~/.agents/skills/dayone-suite/scripts/dayone.mjs <COMMAND>`（或本 `SKILL.md` 同级的 `scripts/dayone.mjs`）。不依赖 Dayone 仓库目录，输出始终为 JSON，JSON 参数支持传 `-` 从 stdin 读取。
-- **全局配置与默认地址**：CLI 默认接入 `https://dayone.atectix.com`，凭据全局保存在 `~/.config/dayone/config.json`（权限 `0600`），环境变量 `DAYONE_TOKEN` / `DAYONE_URL` 仅用于 CI/容器覆盖。
+- **全局配置与默认地址**：CLI 默认接入 `https://app.dayone.atectix.com`，凭据全局保存在 `~/.config/dayone/config.json`（权限 `0600`），环境变量 `DAYONE_TOKEN` / `DAYONE_URL` 仅用于 CI/容器覆盖。
 - **禁止向用户索要 URL 或 Token**：直接执行目标命令即可；CLI 会自动读取全局配置。
 - **未登录或凭据失效（401）时的标准流程**：
   1. 启动 `node ~/.agents/skills/dayone-suite/scripts/dayone.mjs login`（可后台运行，命令启动后会立刻在第一行输出 JSON，包含 `verificationUrl` 和 `userCode`）。
@@ -28,7 +28,7 @@ description: Dayone 聚合能力入口：通过零依赖 Node.js 24 CLI 操作 D
   - 常规操作直接跑目标命令；**仅在排查登录态、需要确认 `timezone`、或遇到 401/403 时才调用 `status` / `me`**（若 `agent` 为空则停机，要求通过 `login` 获取独立 Agent 凭据）。
   - 只需查成员或文件夹 ID 时，用 `members` / `folders`（或 `board --only`），避免导出全量 `board` 撑爆上下文。
   - `task / publish / update / complete` 同时接受**任务 UUID** 和**同源完整 URL**（`/tasks/{UUID}`，无 query/hash），无需手动拼接 URL。
-- **友好输出**：汇报任务或进展时附可点击链接（`https://dayone.atectix.com` + `link`）；人员尽量展示姓名而非裸 UUID；证据不足时注明待确认。
+- **友好输出**：汇报任务或进展时附可点击链接（`https://app.dayone.atectix.com` + `link`）；人员尽量展示姓名而非裸 UUID；证据不足时注明待确认。
 
 ## 命令速查
 
