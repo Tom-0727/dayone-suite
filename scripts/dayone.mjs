@@ -28,7 +28,7 @@ const help = `node dayone.mjs COMMAND [ARGS] [--key KEY]
   folder-update FOLDER_ID '{"version":1,"name":"新目录名","archived":false}'
 
 项目任务（TASK_REF 支持任务 UUID 或同源 /tasks/{UUID} 完整 URL）:
-  tasks SPACE_ID [--q 关键词]
+  tasks SPACE_ID [--q 关键词] [--assignee MEMBER_ID] [--open]
   task TASK_REF
   task-create '{"spaceId":"UUID","title":"任务名","priority":"P1","deadline":"2027-05-10"}'
   update TASK_REF '{"version":1,"priority":"P1","risk":true,"riskNote":"阻塞原因"}'
@@ -310,6 +310,9 @@ async function handleStatus(config) {
         email: result.email,
         timezone: result.timezone,
       },
+      accountType: result.accountType,
+      spaceId: result.spaceId,
+      memberId: result.memberId,
       agent: result.agent ?? null,
     }),
   );
@@ -339,6 +342,8 @@ async function main() {
       help: { type: 'boolean' },
       only: { type: 'string' },
       q: { type: 'string' },
+      assignee: { type: 'string' },
+      open: { type: 'boolean' },
       folder: { type: 'string' },
       task: { type: 'string' },
       since: { type: 'string' },
@@ -351,6 +356,9 @@ async function main() {
   });
   if (!cmd || values.help) return console.log(help);
 
+  // A missing injected secret must never fall back to a personal login.
+  if (process.env.DAYONE_TOKEN !== undefined && !process.env.DAYONE_TOKEN.trim())
+    throw Error('DAYONE_TOKEN 为空，请检查凭据配置');
   const config = readConfig();
   if (cmd === 'login') return await handleLogin(values, config);
   if (cmd === 'status') return await handleStatus(config);
@@ -397,6 +405,8 @@ async function main() {
   } else if (cmd === 'tasks') {
     const params = new URLSearchParams({ spaceId: id(arg) });
     if (values.q !== undefined && values.q.trim()) params.set('q', values.q.trim());
+    if (values.assignee !== undefined) params.set('assigneeId', id(values.assignee));
+    if (values.open) params.set('done', 'false');
     path = '/tasks?' + params.toString();
   } else if (cmd === 'task-create') {
     method = 'POST';

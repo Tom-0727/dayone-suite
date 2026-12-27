@@ -14,6 +14,7 @@ curl -fsSL "$BASE_URL/references/todos.md" -o "$TARGET_DIR/references/todos.md"
 chmod +x "$TARGET_DIR/scripts/dayone.mjs"
 
 echo "已安装 dayone-suite 到: $TARGET_DIR"
-echo "下一步：执行浏览器一键授权登录（无需手动复制 Token）："
+echo "独立 Agent 成员请单独注入 DAYONE_TOKEN 和 DAYONE_URL，运行 me 核对身份。"
+echo "仅个人代理使用浏览器授权登录："
 echo "  DAYONE_URL=$DAYONE_ORIGIN node \"$TARGET_DIR/scripts/dayone.mjs\" login"
 echo "授权后即可让 Claude Code / Codex / OpenClaw 等 Agent 直接读写 Dayone。"

@@ -2,6 +2,19 @@
 
 以下示例用 `CLI="node ~/.agents/skills/dayone-suite/scripts/dayone.mjs"` 表示入口。含换行或引号的 JSON 建议通过 stdin 传入（参数写 `-`）。
 
+## 独立 Agent 的任务清单
+
+先用 `me` 确认 `accountType` 为 `agent`。使用返回的 `spaceId` 与 `memberId`，按成员 ID 匹配 `assigneeIds`。个人代理从 `spaces` 取对应空间的 `memberId`。同名账号不能互换。
+
+```sh
+$CLI tasks "$SPACE_ID" --assignee "$MEMBER_ID" --open
+$CLI task "$TASK_REF"
+```
+
+- 独立 Agent 可读取所属空间项目，创建任务默认自己负责。创建子任务时传自己负责的 `parentId`。指派、移动已有任务、设置提醒、删除、管理空间和目录均交给人。
+- 写入前重读任务、验收标准、子任务和进展。需要人决策时用 `publish` 说明问题、建议和下一步，阻塞时传 `risk: true`。收到答复后用 `progress-resolve` 解决风险记录，任务本身的风险用 `update` 单独解除。
+- 仅推进当前负责的任务。改派后停止写入。完成父任务前确认每个未完成子任务都由自己负责，否则整次提交会被拒绝。详情中的 `creator`、`completedBy` 和进展的 `authorType` 可用于核对署名。
+
 ## 空间、成员与文件夹
 
 ```sh
