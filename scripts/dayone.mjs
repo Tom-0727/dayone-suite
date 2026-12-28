@@ -17,10 +17,9 @@ const help = `node dayone.mjs COMMAND [ARGS] [--key KEY]
   status
   logout
 
-身份与空间:
+身份与空间（me 返回 todoPermission、各空间的 memberId 和 grants）:
   me
   spaces
-  space-create '{"name":"空间名"}'
   members SPACE_ID
   folders SPACE_ID
   board SPACE_ID [--only members|folders|tasks|progress]
@@ -311,6 +310,8 @@ async function handleStatus(config) {
         timezone: result.timezone,
       },
       accountType: result.accountType,
+      todoPermission: result.todoPermission,
+      spaces: result.spaces,
       spaceId: result.spaceId,
       memberId: result.memberId,
       agent: result.agent ?? null,
@@ -356,7 +357,7 @@ async function main() {
   });
   if (!cmd || values.help) return console.log(help);
 
-  // A missing injected secret must never fall back to a personal login.
+  // A missing injected secret must never fall back to another Agent's credentials.
   if (process.env.DAYONE_TOKEN !== undefined && !process.env.DAYONE_TOKEN.trim())
     throw Error('DAYONE_TOKEN 为空，请检查凭据配置');
   const config = readConfig();
@@ -380,16 +381,14 @@ async function main() {
     path = '/me';
   } else if (cmd === 'spaces') {
     path = '/spaces';
-  } else if (cmd === 'space-create') {
-    method = 'POST';
-    path = '/spaces';
-    body = parseJSON(arg);
-  } else if (cmd === 'members' || cmd === 'folders' || cmd === 'board') {
+  } else if (cmd === 'folders') {
+    path = '/spaces/' + id(arg) + '/folders';
+  } else if (cmd === 'members' || cmd === 'board') {
     if (cmd === 'board' && values.only) {
       if (!boardSections.has(values.only))
         throw Error('only 仅支持 members | folders | tasks | progress');
       selectSection = values.only;
-    } else if (cmd === 'members' || cmd === 'folders') {
+    } else if (cmd === 'members') {
       selectSection = cmd;
     }
     path = '/spaces/' + id(arg) + '/export';

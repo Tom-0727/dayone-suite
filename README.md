@@ -8,19 +8,17 @@
 curl -fsSL https://raw.githubusercontent.com/Tom-0727/dayone-suite/main/install.sh | sh
 ```
 
-## 独立 Agent 成员
+## 创建并授权 Agent
 
-由管理员在「空间成员 → 添加 Agent」创建。每个 Agent 单独注入 `DAYONE_TOKEN` 和 `DAYONE_URL`，用 `me` 核对账号类型和成员 ID。独立成员只访问所属空间的项目。凭据失效时请管理员重置。
+在「账号与偏好 → Agent 管理」中创建，分别设置个人 Todo、空间和文件夹权限。新账号默认无权限。点击「默认个人账号权限」可一次性选择个人 Todo 和当前可授权空间，再按需调整。后续加入的空间需另行授权。
 
-## 个人代理浏览器授权登录
+在独立的运行环境中安全注入 `DAYONE_TOKEN` 和 `DAYONE_URL`。也可以通过浏览器确认授权，直接在本机保存新 Agent 的凭据。
 
 ```sh
-node ~/.agents/skills/dayone-suite/scripts/dayone.mjs login
+node ~/.agents/skills/dayone-suite/scripts/dayone.mjs login --name 助理
 ```
 
-打开终端显示的链接并确认授权，本地会自动保存代你操作的个人代理凭据（无需手动复制 Token）。
-
-验证连通：
+用以下命令核对 `todoPermission` 和各空间的 `memberId`、`grants`。
 
 ```sh
 node ~/.agents/skills/dayone-suite/scripts/dayone.mjs me

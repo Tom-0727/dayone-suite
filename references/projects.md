@@ -2,27 +2,26 @@
 
 以下示例用 `CLI="node ~/.agents/skills/dayone-suite/scripts/dayone.mjs"` 表示入口。含换行或引号的 JSON 建议通过 stdin 传入（参数写 `-`）。
 
-## 独立 Agent 的任务清单
+## Agent 的任务清单
 
-先用 `me` 确认 `accountType` 为 `agent`。使用返回的 `spaceId` 与 `memberId`，按成员 ID 匹配 `assigneeIds`。个人代理从 `spaces` 取对应空间的 `memberId`。同名账号不能互换。
+用 `me` 或 `spaces` 查找每个项目空间对应的 `id` 和 `memberId`。按成员 ID 匹配 `assigneeIds`，同一 Agent 在不同空间有不同的成员 ID。各空间 `grants` 中的 `folderId` 为空表示整个空间，有值表示该文件夹及其后代。重叠授权取最高权限。未授权的内容不会出现在列表中。
 
 ```sh
 $CLI tasks "$SPACE_ID" --assignee "$MEMBER_ID" --open
 $CLI task "$TASK_REF"
 ```
 
-- 独立 Agent 可读取所属空间项目，创建任务默认自己负责。创建子任务时传自己负责的 `parentId`。指派、移动已有任务、设置提醒、删除、管理空间和目录均交给人。
+- `read` 仅可读取授权范围内的项目数据。
+- `execute` 可自建自己负责的任务、推进自己负责的任务、提交进展和处理相关风险。创建子任务时传自己负责的 `parentId`。改派、移动、删除和设置提醒需要管理权限。
+- `manage` 可管理授权范围内的任务和目录，包括指派他人。移动必须同时满足源和目标的权限。空间创建、成员权限和凭据管理由人操作。
 - 写入前重读任务、验收标准、子任务和进展。需要人决策时用 `publish` 说明问题、建议和下一步，阻塞时传 `risk: true`。收到答复后用 `progress-resolve` 解决风险记录，任务本身的风险用 `update` 单独解除。
-- 仅推进当前负责的任务。改派后停止写入。完成父任务前确认每个未完成子任务都由自己负责，否则整次提交会被拒绝。详情中的 `creator`、`completedBy` 和进展的 `authorType` 可用于核对署名。
+- 在 `execute` 范围内仅推进当前负责的任务。改派后停止写入。完成父任务前确认每个未完成子任务都由自己负责，否则整次提交会被拒绝。详情中的 `creator`、`completedBy` 和进展的 `authorType` 可用于核对署名。
 
 ## 空间、成员与文件夹
 
 ```sh
-# 列出账号所属空间，返回 id / name / memberId / role
+# 列出授权空间，返回 id / name / memberId / role / grants
 $CLI spaces
-
-# 新建项目空间（默认私有，授权账号自动成为管理员）
-$CLI space-create '{"name":"产品交付"}'
 
 # 轻量查询成员或文件夹（推荐，避免导全量看板）
 $CLI members "$SPACE_ID"

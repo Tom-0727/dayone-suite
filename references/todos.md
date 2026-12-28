@@ -2,6 +2,8 @@
 
 **仅在本人授权的个人会话中处理**。严禁将个人 Todo 标题、备注、检查项、关联关系或专注记录带入任何项目输出、团队周报或进展发布。
 
+先检查 `me` 返回的 `todoPermission`。`none` 不可访问，`add` 只能添加且只返回新建回执，`read` 只能读取，`manage` 可读写、排序和删除。项目访问单独授权，专注记录仅本人可见。
+
 以下示例用 `CLI="node ~/.agents/skills/dayone-suite/scripts/dayone.mjs"` 表示入口。日期按用户 `timezone` 计算（不确定时先跑 `me`）。
 
 ```sh
