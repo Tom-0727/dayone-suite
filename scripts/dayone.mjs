@@ -629,7 +629,7 @@ async function run({ cmd, args, values: v, legacy }, origin, request) {
   if (!legacy && (cmd.startsWith('todo ') || v['from-todo'])) checkTodoAccess(me, cmd);
 
   const spaceId = (ref) => id(legacy || uuid.test(ref) ? ref : unique(me.spaces, ref, '空间').id);
-  const members = async (space) => (await request('/spaces/' + id(space) + '/export')).members;
+  const members = (space) => request('/spaces/' + id(space) + '/members');
   async function memberId(space, ref) {
     if (legacy || uuid.test(ref)) return id(ref);
     if (ref === '@agent') {
@@ -646,6 +646,7 @@ async function run({ cmd, args, values: v, legacy }, origin, request) {
     case 'space members':
       return members(spaceId(a));
     case 'board': {
+      if (v.only === 'members') return members(a);
       if (v.only && !boardSections.has(v.only))
         throw Error('only 仅支持 members | folders | tasks | progress');
       const board = await request('/spaces/' + id(a) + '/export');

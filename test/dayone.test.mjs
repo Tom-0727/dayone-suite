@@ -191,21 +191,34 @@ test('do not write under a human identity, ambiguous space or ambiguous assignee
     { ...identity, spaces: [...identity.spaces, ...identity.spaces] },
     identity,
   ]) {
-    const { run, calls } = await fixture(
-      t,
-      () => ({ members: [{ name: '林' }, { name: '林' }] }),
-      me,
-    );
-    await run(['task', 'create', '交付', '验收', '--assignee', '林'], { fail: true });
+    const { run, calls } = await fixture(t, () => [{ name: '林' }, { name: '林' }], me);
+    const failure = await run(['task', 'create', '交付', '验收', '--assignee', '林'], {
+      fail: true,
+    });
+    if (me === identity) assert.match(failure.error, /成员重名/);
     assert.ok(calls.every((c) => c.method === 'GET'));
   }
 });
 
+test('member lookups and assignee filters skip the board export', async (t) => {
+  const path = '/spaces/' + space + '/members';
+  const people = [{ id: member, name: '林', accountType: 'human', role: 'member' }];
+  const { run, calls } = await fixture(t, (c) => (c.path === path ? people : []));
+  assert.deepEqual(await run(['space', 'members', '交付']), people);
+  assert.deepEqual(await run(['members', space]), people);
+  assert.deepEqual(await run(['board', space, '--only', 'members']), people);
+  await run(['task', 'list', '交付', '--assignee', '林']);
+  const query = '/tasks?spaceId=' + space + '&assigneeId=' + member;
+  await run(['task', 'list', '交付', '--assignee', member]);
+  assert.deepEqual(
+    calls.filter((c) => c.path !== '/me').map((c) => c.path),
+    [path, path, path, path, query, query],
+  );
+});
+
 test('resolve space and member within it, preserve parent and return usable links', async (t) => {
   const { run, calls, origin } = await fixture(t, (c) =>
-    c.method === 'GET'
-      ? { members: [{ name: '林', id: member, avatar: 'large' }], tasks: [{ title: 'irrelevant' }] }
-      : { ...c.body, link: '/tasks/' + task },
+    c.method === 'GET' ? [{ name: '林', id: member }] : { ...c.body, link: '/tasks/' + task },
   );
   const result = await run([
     'task',
@@ -217,6 +230,7 @@ test('resolve space and member within it, preserve parent and return usable link
     '--parent',
     origin + '/tasks/' + task,
   ]);
+  assert.equal(calls.at(-2).path, '/spaces/' + space + '/members');
   assert.deepEqual(calls.at(-1).body, {
     spaceId: space,
     title: '复核',
